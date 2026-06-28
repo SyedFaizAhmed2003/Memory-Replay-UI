@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Memory Replay UI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <section class="console-panel" aria-label="Session recorder">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Browser Session Lab</p>
+            <h1>Memory Replay UI</h1>
+          </div>
+          <div class="status-pill" id="recordStatus" aria-live="polite">
+            <span class="status-dot"></span>
+            <span>Idle</span>
+          </div>
+        </header>
+
+        <div class="toolbar" aria-label="Recorder controls">
+          <button class="primary" id="recordBtn" type="button">Record</button>
+          <button id="stopBtn" type="button" disabled>Stop</button>
+          <button id="playBtn" type="button" disabled>Replay</button>
+          <button id="clearBtn" type="button">Clear</button>
+          <div class="speed-control" aria-label="Replay speed">
+            <span>Speed</span>
+            <select id="speedSelect">
+              <option value="0.75">0.75x</option>
+              <option value="1" selected>1x</option>
+              <option value="1.5">1.5x</option>
+              <option value="2">2x</option>
+            </select>
+          </div>
+        </div>
+
+        <section class="timeline-panel" aria-label="Replay timeline">
+          <div class="timeline-meta">
+            <span id="sessionSummary">No session captured</span>
+            <span id="timecode">00.0s / 00.0s</span>
+          </div>
+          <div class="timeline-track" id="timelineTrack">
+            <div class="timeline-fill" id="timelineFill"></div>
+            <div class="timeline-markers" id="timelineMarkers"></div>
+          </div>
+        </section>
+
+        <section class="event-log-panel" aria-label="Captured events">
+          <div class="panel-heading">
+            <h2>Event Stream</h2>
+            <span id="eventCount">0 events</span>
+          </div>
+          <ol class="event-log" id="eventLog"></ol>
+        </section>
+      </section>
+
+      <section class="stage-panel" aria-label="Recordable browser surface">
+        <div class="stage-frame" id="stageFrame">
+          <div class="replay-layer" id="replayLayer" aria-hidden="true">
+            <div class="replay-cursor" id="replayCursor"></div>
+            <div class="click-ring" id="clickRing"></div>
+          </div>
+
+          <div class="demo-surface" id="demoSurface">
+            <header class="surface-header">
+              <div>
+                <p class="eyebrow">Tracked Surface</p>
+                <h2>Product QA Workspace</h2>
+              </div>
+              <div class="surface-actions">
+                <button class="ghost" data-track-id="exportButton" type="button">Export</button>
+                <button class="ghost" data-track-id="shareButton" type="button">Share</button>
+              </div>
+            </header>
+
+            <div class="surface-grid">
+              <aside class="side-rail" aria-label="Workspace navigation">
+                <button class="rail-item is-active" data-track-id="navOverview" type="button">Overview</button>
+                <button class="rail-item" data-track-id="navFunnels" type="button">Funnels</button>
+                <button class="rail-item" data-track-id="navReplay" type="button">Replay</button>
+                <button class="rail-item" data-track-id="navAlerts" type="button">Alerts</button>
+              </aside>
+
+              <div class="surface-content">
+                <section class="metric-row" aria-label="Metrics">
+                  <article class="metric" data-track-id="rageClicksMetric" tabindex="0">
+                    <span>Rage clicks</span>
+                    <strong>18</strong>
+                    <small>+4 today</small>
+                  </article>
+                  <article class="metric" data-track-id="dropoffMetric" tabindex="0">
+                    <span>Drop-off</span>
+                    <strong>12%</strong>
+                    <small>-2.1%</small>
+                  </article>
+                  <article class="metric" data-track-id="formsMetric" tabindex="0">
+                    <span>Forms</span>
+                    <strong>41</strong>
+                    <small>7 flagged</small>
+                  </article>
+                </section>
+
+                <section class="workbench" aria-label="Session notes">
+                  <div class="filter-strip">
+                    <button class="chip is-selected" data-track-id="filterAll" type="button">All</button>
+                    <button class="chip" data-track-id="filterClicks" type="button">Clicks</button>
+                    <button class="chip" data-track-id="filterForms" type="button">Forms</button>
+                    <button class="chip" data-track-id="filterScroll" type="button">Scroll</button>
+                  </div>
+
+                  <label class="field-label" for="visitorName">Visitor label</label>
+                  <input
+                    id="visitorName"
+                    data-track-id="visitorName"
+                    type="text"
+                    autocomplete="off"
+                    placeholder="Trial user 2048"
+                  />
+
+                  <label class="field-label" for="sessionNotes">Session notes</label>
+                  <textarea
+                    id="sessionNotes"
+                    data-track-id="sessionNotes"
+                    rows="4"
+                    placeholder="Checkout hesitated after coupon validation"
+                  ></textarea>
+
+                  <div class="toggle-row">
+                    <label class="switch-label">
+                      <input data-track-id="privacyMask" type="checkbox" />
+                      <span class="switch-visual"></span>
+                      Privacy mask
+                    </label>
+                    <label class="switch-label">
+                      <input data-track-id="flagSession" type="checkbox" />
+                      <span class="switch-visual"></span>
+                      Flag session
+                    </label>
+                  </div>
+                </section>
+
+                <section class="activity-feed" aria-label="Scrollable session feed" id="activityFeed">
+                  <article class="feed-row" data-track-id="feedCheckout" tabindex="0">
+                    <span class="feed-dot amber"></span>
+                    <div>
+                      <strong>Checkout step paused</strong>
+                      <p>Coupon validation added 4.8s before payment.</p>
+                    </div>
+                  </article>
+                  <article class="feed-row" data-track-id="feedForm" tabindex="0">
+                    <span class="feed-dot teal"></span>
+                    <div>
+                      <strong>Form correction detected</strong>
+                      <p>Email field received 3 edits in one session.</p>
+                    </div>
+                  </article>
+                  <article class="feed-row" data-track-id="feedScroll" tabindex="0">
+                    <span class="feed-dot coral"></span>
+                    <div>
+                      <strong>Long scroll before CTA</strong>
+                      <p>Visitor reached pricing details after 78% scroll depth.</p>
+                    </div>
+                  </article>
+                  <article class="feed-row" data-track-id="feedModal" tabindex="0">
+                    <span class="feed-dot violet"></span>
+                    <div>
+                      <strong>Help modal opened</strong>
+                      <p>Support copy was viewed before plan selection.</p>
+                    </div>
+                  </article>
+                </section>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>

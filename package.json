@@ -1,0 +1,12 @@
+{
+  "name": "memory-replay-ui",
+  "version": "1.0.0",
+  "description": "A vanilla JavaScript browser interaction recorder and visual replay UI.",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "npm run dev",
+    "test": "node smoke-test.js"
+  }
+}
